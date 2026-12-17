@@ -713,6 +713,7 @@ const HomeworkDetail = () => {
           submissionId={uploadCtx.submissionId}
           studentName={uploadCtx.studentName}
           homeworkTitle={homework.title}
+          members={rosterMembers}
           onClose={() => setUploadCtx(null)}
           onDone={() => reload(true)}
         />

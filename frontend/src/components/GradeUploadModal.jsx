@@ -44,6 +44,7 @@ const GradeUploadModal = ({
   submissionId,
   studentName,
   homeworkTitle,
+  members, // 花名册（可选）：未指定学生时让老师在弹窗里选择归属，避免产生待指派的幽灵提交
   onClose,
   onDone,
 }) => {
@@ -59,6 +60,7 @@ const GradeUploadModal = ({
   const [doneNotified, setDoneNotified] = useState(false)
   const [aiAnswers, setAiAnswers] = useState(null) // { running, text } AI 生成的参考答案
   const [genError, setGenError] = useState(null)
+  const [selectedMemberId, setSelectedMemberId] = useState('') // 弹窗内手动选择的归属学生（仅未指定学生时可用）
   const autoFilledRef = useRef('') // 上次自动填入的参考答案，用于判断能否安全覆盖
 
   // AI 从已选作业文件里识别题目并自动解答，生成参考答案填入
@@ -82,7 +84,12 @@ const GradeUploadModal = ({
     }
   }
 
-  const contextLabel = [homeworkTitle, studentName].filter(Boolean).join(' · ')
+  const pickedMember = !memberId && selectedMemberId
+    ? (members || []).find(m => String(m.member_id) === String(selectedMemberId))
+    : null
+  const effectiveMemberId = memberId || pickedMember?.member_id || undefined
+  const effectiveStudentName = studentName || pickedMember?.name || undefined
+  const contextLabel = [homeworkTitle, effectiveStudentName].filter(Boolean).join(' · ')
 
   const onDrop = useCallback((acceptedFiles, rejections) => {
     const valid = []
@@ -126,11 +133,11 @@ const GradeUploadModal = ({
         subject: user?.subject || '',
         assignmentId: assignmentId || undefined,
         submissionId: submissionId || undefined,
-        studentName: studentName || undefined,
-        memberId: memberId || undefined,
+        studentName: effectiveStudentName,
+        memberId: effectiveMemberId,
         onProgress: setUploadProgress,
       })
-      const who = studentName ? `${studentName} - ` : ''
+      const who = effectiveStudentName ? `${effectiveStudentName} - ` : ''
       const newTaskId = addTask({
         type: 'grader',
         title: `作业批改 - ${who}${files.length}个文件`,
@@ -184,6 +191,25 @@ const GradeUploadModal = ({
         </div>
 
         <div className="px-5 py-4 space-y-4">
+          {!memberId && (members || []).length > 0 && (
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1" htmlFor="upload-member">
+                这份作业属于（可选）
+              </label>
+              <select
+                id="upload-member"
+                value={selectedMemberId}
+                onChange={(e) => setSelectedMemberId(e.target.value)}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
+              >
+                <option value="">未指定（上传后可在名单里指派）</option>
+                {(members || []).map(m => (
+                  <option key={m.member_id} value={m.member_id}>{m.name}</option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-400 mt-1">选中学生后，批改结果会直接记到TA名下，不会产生待指派条目</p>
+            </div>
+          )}
           <div
             {...getRootProps()}
             className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
