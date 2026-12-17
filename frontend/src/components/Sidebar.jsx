@@ -150,7 +150,12 @@ const Sidebar = () => {
                         aria-current={childActive ? 'page' : undefined}
                         title={cls.name}
                       >
-                        {cls.name}
+                        <span className="block truncate">{cls.name}</span>
+                        {(cls.grade || cls.subject) && (
+                          <span className="block truncate text-xs font-normal text-gray-400">
+                            {[cls.grade, cls.subject].filter(Boolean).join(' · ')}
+                          </span>
+                        )}
                       </NavLink>
                     )
                   })}

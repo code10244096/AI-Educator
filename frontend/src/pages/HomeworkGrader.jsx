@@ -245,7 +245,7 @@ const HomeworkGrader = () => {
 
   return (
     <PageBackground gradient="grader">
-      <div className={`max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 space-y-6 transition-all duration-1000 ${
+      <div className={`max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 space-y-6 transition-all duration-1000 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
       }`}>
         <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-xl p-4 sm:p-8 border border-white/20">

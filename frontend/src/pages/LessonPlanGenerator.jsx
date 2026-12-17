@@ -359,7 +359,7 @@ const LessonPlanGenerator = () => {
 
   return (
     <PageBackground gradient="lessonplan">
-      <div className={`max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 space-y-6 transition-all duration-1000 ${
+      <div className={`max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 space-y-6 transition-all duration-1000 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
       }`}>
         <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-white/20">
@@ -585,14 +585,7 @@ const LessonPlanGenerator = () => {
                       onClick={startEdit}
                       className="flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
                     >
-                      <Save className="h-4 w-4 mr-2" />
-                      保存修改
-                    </button>
-                    <button
-                      onClick={startEdit}
-                      className="flex items-center px-3 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-colors"
-                    >
-                      <Edit className="h-4 w-4 mr-1.5" />
+                      <Edit className="h-4 w-4 mr-2" />
                       编辑
                     </button>
                     <button

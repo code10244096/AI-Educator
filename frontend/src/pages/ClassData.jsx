@@ -814,12 +814,14 @@ const ScoreArchive = ({ classId, info }) => {
               <div key={idx} className="flex items-center space-x-4">
                 <span className="text-sm text-gray-600 w-16">{item.range}</span>
                 <div className="flex-1 bg-gray-100 rounded-full h-6 overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-end pr-2"
-                    style={{ width: `${item.percentage}%` }}
-                  >
-                    {item.count > 0 && <span className="text-xs text-white font-medium">{item.count}人</span>}
-                  </div>
+                  {item.percentage > 0 && (
+                    <div
+                      className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-end pr-2"
+                      style={{ width: `${item.percentage}%` }}
+                    >
+                      {item.count > 0 && <span className="text-xs text-white font-medium">{item.count}人</span>}
+                    </div>
+                  )}
                 </div>
                 <span className="text-sm text-gray-500 w-12 text-right">{item.percentage}%</span>
               </div>
@@ -857,7 +859,7 @@ const ScoreArchive = ({ classId, info }) => {
                   <p className="text-2xl font-bold text-red-700">{selectedExam.lowest}</p>
                 </div>
                 <div className="bg-purple-50 rounded-xl p-4 border border-purple-100">
-                  <p className="text-xs text-purple-600 font-medium mb-1">及格率</p>
+                  <p className="text-xs text-purple-600 font-medium mb-1">及格率（{selectedExam.gradedCount} 人）</p>
                   <p className="text-2xl font-bold text-purple-700">{selectedExam.passRate}%</p>
                 </div>
               </div>

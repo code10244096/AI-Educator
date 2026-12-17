@@ -93,36 +93,26 @@ const TaskDetail = () => {
     navigate(location.state?.from || '/grader')
   }
 
+  // 知识点分组：使用批改时 AI 标注的 knowledge_point（与班级学情同一口径），
+  // 一题多知识点时各计一次；没有标注的归入「未归类」
+  const KP_SPLIT_RE = /[、,，;；/]+/
   const analyzeKnowledgePoints = (questions) => {
     const knowledgePoints = {}
-    
-    questions.forEach((q, idx) => {
-      let category = '未归类'
-      
-      if (q.question_text?.includes('方程') || q.question_text?.includes('函数')) {
-        category = '函数与方程'
-      } else if (q.question_text?.includes('几何') || q.question_text?.includes('圆') || q.question_text?.includes('三角形')) {
-        category = '几何图形'
-      } else if (q.question_text?.includes('概率') || q.question_text?.includes('统计')) {
-        category = '概率统计'
-      } else if (q.question_text?.includes('数列') || q.question_text?.includes('等差') || q.question_text?.includes('等比')) {
-        category = '数列'
-      } else if (q.question_text?.includes('导数') || q.question_text?.includes('极值')) {
-        category = '导数应用'
-      } else if (q.question_text?.includes('向量') || q.question_text?.includes('坐标')) {
-        category = '向量与坐标'
-      } else if (q.question_text?.includes('不等式')) {
-        category = '不等式'
-      } else if (q.question_text?.includes('三角函数')) {
-        category = '三角函数'
-      }
 
-      if (!knowledgePoints[category]) {
-        knowledgePoints[category] = { total: 0, correct: 0, questions: [] }
-      }
-      knowledgePoints[category].total++
-      if (q.is_correct) knowledgePoints[category].correct++
-      knowledgePoints[category].questions.push(idx + 1)
+    questions.forEach((q, idx) => {
+      const raw = typeof q.knowledge_point === 'string' ? q.knowledge_point.trim() : ''
+      const categories = raw
+        ? [...new Set(raw.split(KP_SPLIT_RE).map(s => s.trim()).filter(Boolean))]
+        : ['未归类']
+
+      categories.forEach((category) => {
+        if (!knowledgePoints[category]) {
+          knowledgePoints[category] = { total: 0, correct: 0, questions: [] }
+        }
+        knowledgePoints[category].total++
+        if (q.is_correct) knowledgePoints[category].correct++
+        knowledgePoints[category].questions.push(idx + 1)
+      })
     })
 
     return knowledgePoints
@@ -309,7 +299,8 @@ const TaskDetail = () => {
                 })}
               </div>
 
-              {/* 总体评价 */}
+              {/* 总体评价（分数待复核时不给学习建议，避免对未确认的成绩下结论） */}
+              {!gradingResult.score_pending && (
               <div className="mt-6 p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-100">
                 <div className="flex items-start space-x-3">
                   <Award className="h-5 w-5 text-purple-600 flex-shrink-0 mt-0.5" />
@@ -325,6 +316,7 @@ const TaskDetail = () => {
                   </div>
                 </div>
               </div>
+              )}
             </div>
 
             {/* 详细批改结果 */}

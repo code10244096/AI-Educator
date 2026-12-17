@@ -50,6 +50,10 @@ const ClassManager = ({ autoOpenCreate = false, onCreateClose }) => {
       setNameError('请填写班级名称')
       return
     }
+    if (classes.some(c => (c.name || '').trim() === newClass.name.trim())) {
+      setNameError('已经有同名班级了，建议在名称里加上区分（如届别、学科）')
+      return
+    }
     setNameError('')
     setSaving(true)
     try {
@@ -72,6 +76,10 @@ const ClassManager = ({ autoOpenCreate = false, onCreateClose }) => {
   const handleSaveEdit = async () => {
     if (!editForm.name.trim()) {
       addToast('请输入班级名称', 'error')
+      return
+    }
+    if (classes.some(c => c.id !== editingId && (c.name || '').trim() === editForm.name.trim())) {
+      addToast('已经有同名班级了，建议在名称里加上区分（如届别、学科）', 'error')
       return
     }
     setSaving(true)

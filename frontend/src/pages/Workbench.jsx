@@ -299,7 +299,7 @@ const AssignButton = ({ classes, navigate }) => {
 const CARDS = [
   { key: 'review', count: 'pending_review', label: '待复核', unit: '份', icon: ClipboardCheck, tone: 'blue' },
   { key: 'processing', count: 'processing', label: '批改中', unit: '份', icon: Loader2, tone: 'sky' },
-  { key: 'failed', count: 'failed', label: '需处理', unit: '份失败', icon: AlertTriangle, tone: 'red' },
+  { key: 'failed', count: 'failed', label: '需处理', unit: '份', icon: AlertTriangle, tone: 'red' },
   { key: 'missing', count: 'collecting', label: '收集中', unit: '次作业', icon: Inbox, tone: 'amber' },
 ]
 
@@ -464,7 +464,7 @@ const Workbench = () => {
               icon={card.icon}
               label={card.label}
               value={data.counts[card.count] || 0}
-              unit={card.key === 'failed' && !(data.counts.failed) ? '' : card.unit}
+              unit={card.unit}
               hint={hints[card.key]}
               tone={card.tone}
               active={expanded === card.key}

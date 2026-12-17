@@ -155,22 +155,23 @@ class Settings:
         self.GRADING_CONCURRENCY = max(1, _env_int("GRADING_CONCURRENCY", 4))
         self.DAILY_GRADING_QUOTA = _env_int("DAILY_GRADING_QUOTA", 300)
         # 公测体验额度（按账号、按北京时间每日）。超限文案不包含具体数字。
-        # 策略：不限调用次数，只限每日 token 总量；基础 5 万，当天提交意见反馈后再奖励 5 万。
+        # 策略：不限调用次数，只限每日 token 总量；基础 10 万，当天填写使用问卷（意见反馈）后再奖励 5 万。
         # 功能次数上限保留为配置项（默认不限），仅为兼容旧环境变量。
         self.TRIAL_QUOTA_ENABLED = _env_bool("TRIAL_QUOTA_ENABLED", True)
-        self.TRIAL_BASE_TOKENS = _env_int("TRIAL_BASE_TOKENS", 50_000)
+        self.TRIAL_BASE_TOKENS = _env_int("TRIAL_BASE_TOKENS", 100_000)
         self.TRIAL_BASE_GRADE = _env_int("TRIAL_BASE_GRADE", 10**9)
         self.TRIAL_BASE_LESSONPLAN = _env_int("TRIAL_BASE_LESSONPLAN", 10**9)
         self.TRIAL_BASE_VARIANT = _env_int("TRIAL_BASE_VARIANT", 10**9)
-        self.TRIAL_EXT_TOKENS = _env_int("TRIAL_EXT_TOKENS", 100_000)
+        self.TRIAL_EXT_TOKENS = _env_int("TRIAL_EXT_TOKENS", 150_000)
         self.TRIAL_EXT_GRADE = _env_int("TRIAL_EXT_GRADE", 10**9)
         self.TRIAL_EXT_LESSONPLAN = _env_int("TRIAL_EXT_LESSONPLAN", 10**9)
         self.TRIAL_EXT_VARIANT = _env_int("TRIAL_EXT_VARIANT", 10**9)
         self.TRIAL_CALLS_PER_MINUTE = _env_int("TRIAL_CALLS_PER_MINUTE", 5)
         # 上线首周限时提升（公测冲量）：北京日期不晚于 TRIAL_PROMO_END（含当天）时，
-        # 每日基础额度用 PROMO 值（默认 50 万，提交反馈后最高 80 万）；到期自动回落到 5 万/10 万。
-        self.TRIAL_PROMO_BASE_TOKENS = _env_int("TRIAL_PROMO_BASE_TOKENS", 500_000)
-        self.TRIAL_PROMO_EXT_TOKENS = _env_int("TRIAL_PROMO_EXT_TOKENS", 800_000)
+        # 每日基础额度用 PROMO 值；到期自动回落。当前 PROMO 值与新档位一致（10 万/15 万），
+        # 仅为保留机制；PROMO 结束日期 2026-11-21 已过期，即默认不再生效。
+        self.TRIAL_PROMO_BASE_TOKENS = _env_int("TRIAL_PROMO_BASE_TOKENS", 100_000)
+        self.TRIAL_PROMO_EXT_TOKENS = _env_int("TRIAL_PROMO_EXT_TOKENS", 150_000)
         self.TRIAL_PROMO_END = (os.getenv("TRIAL_PROMO_END") or "2026-11-21").strip()
         self.TRIAL_QUOTA_FILE = os.getenv("TRIAL_QUOTA_FILE") or str(BACKEND_DIR / "trial_quota.json")
         # 身份选择页埋点（学生/教师点击计数，按天保留 90 天）
