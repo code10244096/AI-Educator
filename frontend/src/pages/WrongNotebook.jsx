@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Calendar, CheckCircle, ExternalLink, BookOpen, FileText, FileSpreadsheet, File, AlertCircle, Trash2, Loader2, RotateCcw } from 'lucide-react'
+import { Plus, Calendar, CheckCircle, ExternalLink, BookOpen, FileText, FileSpreadsheet, File, AlertCircle, Trash2, Loader2, RotateCcw, ChevronDown } from 'lucide-react'
 import { notebookAPI, getErrorMessage } from '../utils/api'
 import { useAuth } from '../context/AuthContext'
 import { subjectsFor } from '../utils/stageSubjects'
@@ -9,15 +9,14 @@ import MathText from '../components/MathText'
 import { isBlankText, orDash } from '../utils/mathText'
 import PageBackground from '../components/PageBackground'
 
+// 与后端 ALLOWED_UPLOAD_EXTENSIONS 保持一致：图片 / pdf / docx / pptx / txt / md / tex
 const SUPPORTED_FORMATS = {
   'image/*': ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'],
   'application/pdf': ['pdf'],
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['docx'],
-  'application/msword': ['doc'],
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['xlsx'],
-  'application/vnd.ms-excel': ['xls'],
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['pptx'],
   'text/markdown': ['md'],
-  'text/plain': ['txt'],
+  'text/plain': ['txt', 'tex'],
 }
 
 const FILE_TYPE_ICONS = {
@@ -37,11 +36,11 @@ const FILE_TYPE_LABELS = {
 }
 
 const ERROR_MESSAGES = {
-  empty: '哎呀，这个文件好像有点"害羞"，什么都没解析出来呢~ 换个文件试试看？',
-  invalid_format: '这个文件格式我不太认识呢，试试图片、PDF、Word、Excel 或 TXT 文件吧~',
-  parse_failed: '解析遇到了一点小麻烦，可能是文件内容不太清晰，重新上传试试？',
-  no_questions: '翻遍了整个文件，也没找到错题的踪迹~ 确认一下文件里有没有题目内容哦',
-  general: '出了点小状况，稍后再试一次吧~',
+  empty: '没有从文件里解析出内容，换个更清晰的文件试试',
+  invalid_format: '这个格式暂时不支持，试试图片、PDF、Word（docx）、PPT、TXT 或 MD 文件',
+  parse_failed: '解析失败了，可能是文件内容不够清晰，重新上传试试',
+  no_questions: '没有在文件里找到题目，确认一下文件内容再试',
+  general: '出了点问题，稍后再试一次',
 }
 
 const PAGE_SIZE = 20
@@ -77,7 +76,6 @@ const WrongNotebook = () => {
   const [filter, setFilter] = useState({ knowledgePoint: '', subject: '', mastered: '' })
   const [isVisible, setIsVisible] = useState(false)
   const [parseError, setParseError] = useState(null)
-  const [uploadProgress, setUploadProgress] = useState(0)
   const [uploadedFileName, setUploadedFileName] = useState('')
   const [listLoading, setListLoading] = useState(true)
   const [hasMore, setHasMore] = useState(false)
@@ -90,6 +88,9 @@ const WrongNotebook = () => {
     readPendingVariants().forEach(item => { restored[item.id] = true })
     return restored
   }) // 错题 id -> 生成中，支持多题并行
+  // 变式题折叠：key 为 `${错题id}-${变式序号}`，true 表示折叠
+  const [collapsedVariants, setCollapsedVariants] = useState({})
+  const toggleVariant = (key) => setCollapsedVariants(prev => ({ ...prev, [key]: !prev[key] }))
   const [actionError, setActionError] = useState(null)
 
   useEffect(() => {
@@ -150,9 +151,8 @@ const WrongNotebook = () => {
     const ext = file.name.split('.').pop().toLowerCase()
     if (['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'].includes(ext)) return 'image'
     if (ext === 'pdf') return 'pdf'
-    if (['doc', 'docx'].includes(ext)) return 'word'
-    if (['xls', 'xlsx'].includes(ext)) return 'excel'
-    if (['md', 'txt'].includes(ext)) return 'text'
+    if (['docx', 'pptx'].includes(ext)) return 'word'
+    if (['md', 'txt', 'tex'].includes(ext)) return 'text'
     return 'unknown'
   }
 
@@ -169,18 +169,7 @@ const WrongNotebook = () => {
 
     setLoading(true)
     setParseError(null)
-    setUploadProgress(0)
     setUploadedFileName(file.name)
-
-    const progressInterval = setInterval(() => {
-      setUploadProgress(prev => {
-        if (prev >= 90) {
-          clearInterval(progressInterval)
-          return 90
-        }
-        return prev + 10
-      })
-    }, 200)
 
     try {
       const response = await notebookAPI.upload(
@@ -188,9 +177,6 @@ const WrongNotebook = () => {
         newKnowledgePoint.trim() || filter.knowledgePoint || '未分类',
         filter.subject || user?.subject || ''
       )
-
-      clearInterval(progressInterval)
-      setUploadProgress(100)
 
       if (response && response.questions && response.questions.length > 0) {
         setQuestions(prev => [...response.questions, ...prev])
@@ -204,7 +190,6 @@ const WrongNotebook = () => {
       }
     } catch (error) {
       console.error('录入失败:', error)
-      clearInterval(progressInterval)
       const detail = error?.response?.data?.detail
       setParseError({ type: 'parse_failed', message: typeof detail === 'string' ? detail : ERROR_MESSAGES.parse_failed })
     } finally {
@@ -292,7 +277,7 @@ const WrongNotebook = () => {
 
   return (
     <PageBackground gradient="notebook">
-      <div className={`max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 transition-all duration-1000 ${
+      <div className={`max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 transition-all duration-1000 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
       }`}>
         <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-xl p-8 border border-white/20">
@@ -311,10 +296,10 @@ const WrongNotebook = () => {
           <div className="flex flex-wrap gap-3 mb-6 items-end">
             <label className="flex items-center space-x-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-5 py-2.5 rounded-xl cursor-pointer hover:from-green-600 hover:to-emerald-600 shadow-md hover:shadow-lg transition-all duration-300 max-w-full">
               <Plus className="h-5 w-5 shrink-0" />
-              <span className="font-medium whitespace-normal text-left">上传错题文件（图片、PDF、Word、TXT、MD）</span>
+              <span className="font-medium whitespace-normal text-left">上传错题文件（图片、PDF、Word、PPT、TXT、MD）</span>
               <input
                 type="file"
-                accept="image/*,.pdf,.docx,.md,.txt"
+                accept="image/*,.pdf,.docx,.pptx,.md,.txt,.tex"
                 onChange={handleUpload}
                 className="hidden"
                 id="upload-wrong"
@@ -398,18 +383,23 @@ const WrongNotebook = () => {
               <p className="text-sm text-gray-500 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />正在统计…</p>
             ) : clusters && clusters.categories.length > 0 ? (
               <>
-                {clusters.categories[0] && (
-                  <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-gray-500">薄弱知识点：</span>
-                    {clusters.categories.slice(0, 3).map((c) => (
-                      <span key={c.category} className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                        c.errors >= 4 ? 'bg-red-100 text-red-700' : c.count >= 2 ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'
-                      }`}>
-                        {c.category} · {c.errors} 题次
-                      </span>
-                    ))}
-                  </div>
-                )}
+                {(() => {
+                  // 至少错 2 题次才冠以「薄弱」，避免 1 次错误就被定性
+                  const weakCats = clusters.categories.filter(c => c.errors >= 2)
+                  return weakCats.length > 0 && (
+                    <div className="mb-3 flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-gray-500">薄弱知识点：</span>
+                      {weakCats.slice(0, 3).map((c) => (
+                        <span key={c.category} className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                          c.errors >= 4 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
+                        }`}>
+                          {c.category} · {c.errors} 题次
+                        </span>
+                      ))}
+                      {weakCats.length > 3 && <span className="text-xs text-gray-400">等 {weakCats.length} 个</span>}
+                    </div>
+                  )
+                })()}
                 <div className="space-y-3">
                   {clusters.categories.map((cat, ci) => (
                     <div key={cat.category} className="bg-white/80 rounded-lg border border-amber-100/60 overflow-hidden">
@@ -477,11 +467,9 @@ const WrongNotebook = () => {
             )}
             <div className="mt-4 max-w-xs mx-auto">
               <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-green-500 to-emerald-500 h-full rounded-full transition-all duration-300 ease-out"
-                  style={{ width: `${uploadProgress}%` }}
-                />
+                <div className="bg-gradient-to-r from-green-500 to-emerald-500 h-full rounded-full w-full animate-pulse" />
               </div>
+              <p className="text-xs text-gray-400 mt-2">AI 正在识别题目，通常需要几十秒，可以先去做别的事</p>
             </div>
           </div>
         )}
@@ -562,18 +550,48 @@ const WrongNotebook = () => {
                     变式练习
                   </p>
                   <div className="space-y-3">
-                    {q.variant_questions.map((v, idx) => (
-                      <div key={idx} className="bg-gradient-to-r from-blue-50 to-cyan-50 p-4 rounded-xl border border-blue-100">
-                        <div className="text-sm text-gray-800">
-                          <span className="font-medium text-blue-600">变式{idx + 1}:</span>{' '}
-                          <MathText text={orDash(v.question_text)} />
+                    {q.variant_questions.map((v, idx) => {
+                      const vKey = `${q.id}-${idx}`
+                      const collapsed = !!collapsedVariants[vKey]
+                      return (
+                        <div key={vKey} className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border border-blue-100 overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => toggleVariant(vKey)}
+                            className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-white/40 transition-colors"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-sm font-medium text-blue-600 shrink-0">变式{idx + 1}</span>
+                              {v.difficulty && (
+                                <span className="text-xs text-gray-400 shrink-0">
+                                  {{ easy: '· 基础', medium: '· 中等', hard: '· 较难' }[v.difficulty] || ''}
+                                </span>
+                              )}
+                              {collapsed && (
+                                <span className="text-sm text-gray-500 truncate">
+                                  {String(v.question_text || '').replace(/[#$`\\{}]/g, '').slice(0, 40)}
+                                </span>
+                              )}
+                            </div>
+                            <ChevronDown className={`h-4 w-4 text-gray-400 shrink-0 transition-transform ${collapsed ? '-rotate-90' : ''}`} />
+                          </button>
+                          {!collapsed && (
+                            <div className="px-4 pb-4 space-y-2">
+                              {v.variation_approach && (
+                                <p className="text-xs text-blue-500">变化角度：{v.variation_approach}</p>
+                              )}
+                              <div className="text-sm text-gray-800">
+                                <MathText text={orDash(v.question_text)} />
+                              </div>
+                              <div className="text-sm text-gray-600 bg-white/60 rounded-lg px-3 py-2">
+                                <span className="font-medium">答案:</span>{' '}
+                                <MathText text={orDash(v.answer)} />
+                              </div>
+                            </div>
+                          )}
                         </div>
-                        <div className="text-sm text-gray-600 mt-2 bg-white/60 rounded-lg px-3 py-2">
-                          <span className="font-medium">答案:</span>{' '}
-                          <MathText text={orDash(v.answer)} />
-                        </div>
-                      </div>
-                    ))}
+                      )
+                    })}
                   </div>
                 </div>
               )}
@@ -585,7 +603,7 @@ const WrongNotebook = () => {
                   className="flex items-center text-blue-600 hover:text-blue-700 text-sm font-medium hover:bg-blue-50 px-3 py-1.5 rounded-lg transition-all disabled:opacity-50"
                 >
                   {variantLoadingIds[q.id] ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <ExternalLink className="h-4 w-4 mr-1" />}
-                  {variantLoadingIds[q.id] ? 'AI 生成中（约 30 秒）...' : (q.variant_questions?.length ? '换一批变式题' : '生成变式题')}
+                  {variantLoadingIds[q.id] ? 'AI 生成中（约 1-3 分钟）...' : (q.variant_questions?.length ? '换一批变式题' : '生成变式题')}
                 </button>
                 {!q.is_mastered ? (
                   <button
