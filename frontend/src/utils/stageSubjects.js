@@ -44,7 +44,8 @@ export function lessonGradesFor(stage) {
 }
 
 export function subjectsFor(stage) {
-  return STAGE_SUBJECTS[stage] || []
+  // 学段缺失/未识别时回落到高中（与 gradesFor 的口径一致），否则学科下拉为空会导致建班卡住
+  return STAGE_SUBJECTS[stage] || STAGE_SUBJECTS['高中']
 }
 
 export function classNameExample(stage) {
