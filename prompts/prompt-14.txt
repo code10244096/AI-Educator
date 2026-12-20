@@ -1,0 +1,11 @@
+# 任务：实现 task-14 前端加载优化
+
+请仔细阅读 `E:\AI-Educator\docs\daily\2026-10-29\task-14-frontend-perf.md`，严格按照其中的需求实现。
+
+硬性要求（违反视为任务失败）：
+1. 只改前端文件（LessonPlanGenerator.jsx、MarkdownMath.jsx、vite.config.js 及必要时拆分出的新组件文件）。
+2. 不要运行 npm run build / npm test（构建与测试由我执行）。
+3. 不要 git commit / push。
+4. 不引入新 npm 依赖，不改变业务逻辑与渲染结果。
+
+完成后按任务书中"最终回复格式"输出。

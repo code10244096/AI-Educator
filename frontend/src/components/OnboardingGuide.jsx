@@ -96,12 +96,13 @@ const OnboardingGuide = () => {
     else setStepIdx((i) => i + 1)
   }, [stepIdx, finish])
 
-  // 新用户首次登录自动开始
+  // 新用户首次登录自动开始；一弹出就标记为已看（用户中途关标签页也不重复弹）
   useEffect(() => {
     if (!user || user.onboarding_seen || user.needs_profile || user.must_change_password) return undefined
     const t = setTimeout(() => {
       setStepIdx(0)
       setActive(true)
+      Promise.resolve(markOnboardingSeen?.()).catch(() => {})
     }, 900)
     return () => clearTimeout(t)
   }, [user])

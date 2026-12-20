@@ -1,0 +1,12 @@
+# 任务：实现线上端到端走查脚本 scripts/e2e_prod.py
+
+请仔细阅读 `E:\AI-Educator\docs\daily\2026-10-27\task-12-prod-e2e.md`，严格按照其中的需求实现 `E:\AI-Educator\scripts\e2e_prod.py`。
+
+硬性要求（违反视为任务失败）：
+1. 只使用 httpx + Python 标准库（不允许 requests/第三方框架）。
+2. 脚本必须能通过 `py -m py_compile` 检查。
+3. 绝对不要执行该脚本（我这边会亲自跑）。
+4. 绝对不要运行 git commit / git push。
+5. 除创建 scripts/e2e_prod.py 外不要改动任何其他文件。
+
+完成后按任务书中"最终回复格式"输出结果。

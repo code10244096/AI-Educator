@@ -1,0 +1,1 @@
+{"action": "evaluate", "args": {"code": "const btns=[...document.querySelectorAll(\"button\")]; const b=btns.find(x=>x.textContent.trim()===\"查看\"); if(b){b.click();\"clicked\"}else{\"notfound\"}"}, "session": "product-design-review"}

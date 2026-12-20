@@ -1,0 +1,11 @@
+# 任务：实现 task-13 教案生成参考题库（学科+年级）
+
+请仔细阅读 `E:\AI-Educator\docs\daily\2026-10-29\task-13-plan-rag-grade.md`，严格按照其中的需求实现。
+
+硬性要求（违反视为任务失败）：
+1. 只改任务书里列出的范围（后端 models/migrate_db/routers/lessonplan.py/jobs.py/bank_subjects.py/ai_client.py、前端教案生成表单、新增测试文件）。
+2. 绝对不要运行 git commit / git push。
+3. 绝对不要执行 pytest 或任何服务器命令（我这边亲自跑测试）。
+4. 不要改动数据库文件。
+
+完成后按任务书中"最终回复格式"输出结果。
